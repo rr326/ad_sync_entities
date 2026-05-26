@@ -69,7 +69,7 @@ class PluginPingPong(Plugin):
         self.adapi.call_service(
             "sync_entities_via_mqtt/ping",
             tohost="haven",
-            timeout=20,  # Seconds
+            ping_timeout=20,  # Seconds
             success_cb=cb_success, # fn
             timeout_cb=cb_timeout, # fn
         )
@@ -78,6 +78,12 @@ class PluginPingPong(Plugin):
             mqtt_publish("mqtt_shared/seattle/haven/ping", payload="<timestamp>")
 
             Then calls cb_success() or cb_timeout() if timeout.
+
+        Note on parameter naming: this service uses `ping_timeout` instead
+        of the more natural `timeout` because `timeout` is a reserved
+        AppDaemon framework kwarg on call_service() — AD binds it to its
+        own internal "wait for service result" parameter and does NOT
+        forward it to the registered handler.
         """
 
         def callback_ping_service(
@@ -94,15 +100,15 @@ class PluginPingPong(Plugin):
                 raise RuntimeError(
                     f"Invalid parameters - no 'tohost': callback_ping_service(namespace={namespace}, service={service}, action={action}, kwargs={kwargs})"
                 )
-            timeout = kwargs.get("timeout")
+            ping_timeout = kwargs.get("ping_timeout")
             success_cb = kwargs.get("success_cb")
             timeout_cb = kwargs.get("timeout_cb")
 
-            if (timeout or success_cb or timeout_cb) and not (
-                timeout is not None and success_cb and timeout_cb
+            if (ping_timeout or success_cb or timeout_cb) and not (
+                ping_timeout is not None and success_cb and timeout_cb
             ):
                 raise RuntimeError(
-                    f"Invalid parameters - need all or none of timeout, success_cb, timeout_cb: callback_ping_service(namespace={namespace}, service={service}, action={action}, kwargs={kwargs})"
+                    f"Invalid parameters - need all or none of ping_timeout, success_cb, timeout_cb: callback_ping_service(namespace={namespace}, service={service}, action={action}, kwargs={kwargs})"
                 )
 
             #
@@ -118,7 +124,7 @@ class PluginPingPong(Plugin):
             )
 
             # Optional: Wait for Pong
-            if timeout is not None:
+            if ping_timeout is not None:
                 key = f"{tohost}--{payload}"
                 if key in self.pong_callbacks:
                     raise RuntimeError(
@@ -134,7 +140,7 @@ class PluginPingPong(Plugin):
                     else:
                         pass  # already run since it didn't timeout
 
-                self.adapi.run_in(run_timout, timeout)
+                self.adapi.run_in(run_timout, ping_timeout)
 
         hass = self.mqtt.get_plugin_api("HASS")
 
@@ -157,7 +163,7 @@ class PluginPingPong(Plugin):
         self.adapi.call_service(
             "sync_entities_via_mqtt/ping",
             tohost="haven",
-            timeout=0,  # Will succeed (if remote is slow or has an intentional sleep)
+            ping_timeout=0,  # Will succeed (if remote is slow or has an intentional sleep)
             success_cb=cb_success,
             timeout_cb=cb_timeout,
             return_result=False,
@@ -166,7 +172,7 @@ class PluginPingPong(Plugin):
         self.adapi.call_service(
             "sync_entities_via_mqtt/ping",
             tohost="haven",
-            timeout=3,  # Should timeout
+            ping_timeout=3,  # Should timeout
             success_cb=cb_success,
             timeout_cb=cb_timeout,
             return_result=False,
