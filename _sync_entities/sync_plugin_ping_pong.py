@@ -54,7 +54,7 @@ class PluginPingPong(Plugin):
         )
         key = f"{fromhost}--{payload}"
         if key in self.pong_callbacks:
-            self.adapi.log(f"pong_callback found", level="DEBUG")
+            self.adapi.log("pong_callback found", level="DEBUG")
             self.pong_callbacks[key]()  # success_cb
             del self.pong_callbacks[key]
         else:
@@ -128,7 +128,7 @@ class PluginPingPong(Plugin):
                 key = f"{tohost}--{payload}"
                 if key in self.pong_callbacks:
                     raise RuntimeError(
-                        f"pong callback key collision. Programming error?"
+                        "pong callback key collision. Programming error?"
                     )
                 self.pong_callbacks[key] = success_cb
 
@@ -152,13 +152,13 @@ class PluginPingPong(Plugin):
         )
 
     def test_ping_pong_service(self, kwargs):
-        self.adapi.log(f"##test_ping_pong_service(): Test Ping/Pong Service")
+        self.adapi.log("##test_ping_pong_service(): Test Ping/Pong Service")
 
         def cb_success():
-            self.adapi.log(f"##test_ping_pong_service(): ** PONG - SUCCESS")
+            self.adapi.log("##test_ping_pong_service(): ** PONG - SUCCESS")
 
         def cb_timeout():
-            self.adapi.log(f"##test_ping_pong_service(): ** PONG - TIMEOUT")
+            self.adapi.log("##test_ping_pong_service(): ** PONG - TIMEOUT")
 
         self.adapi.call_service(
             "sync_entities_via_mqtt/ping",
