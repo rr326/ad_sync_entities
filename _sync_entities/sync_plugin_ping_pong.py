@@ -133,8 +133,8 @@ class PluginPingPong(Plugin):
                 self.pong_callbacks[key] = success_cb
 
                 def run_timout(kwargs):
-                    self.adapi.log(f"PONG TIMEOUT - {key}", level="DEBUG")
                     if key in self.pong_callbacks:
+                        self.adapi.log(f"PONG TIMEOUT - {key}", level="DEBUG")
                         timeout_cb()
                         del self.pong_callbacks[key]
                     else:
